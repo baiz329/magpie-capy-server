@@ -231,7 +231,7 @@ test.skipIf(!Bun.which(bashExecutable))("machine：bash 透传 XDG_/UV_ 运行�
       "bash",
       {
         command:
-          'echo "xdg=${XDG_CACHE_HOME:-}|${XDG_CONFIG_HOME:-}|${XDG_DATA_HOME:-}|${XDG_STATE_HOME:-} uv=${UV_PYTHON:-}|${UV_PYTHON_PREFERENCE:-}|${UV_PYTHON_INSTALL_DIR:-}|${UV_PYTHON_BIN_DIR:-}|${UV_CACHE_DIR:-}|${UV_INDEX_URL:-}"',
+          'echo "xdg=${XDG_CACHE_HOME:-}|${XDG_CONFIG_HOME:-}|${XDG_DATA_HOME:-}|${XDG_STATE_HOME:-}|${UV_PYTHON:-}|${UV_PYTHON_PREFERENCE:-}|${UV_PYTHON_INSTALL_DIR:-}|${UV_PYTHON_BIN_DIR:-}|${UV_CACHE_DIR:-} index=${UV_INDEX_URL+x}"',
         timeoutSeconds: 10,
       },
       fullContext(dir, {
@@ -253,8 +253,8 @@ test.skipIf(!Bun.which(bashExecutable))("machine：bash 透传 XDG_/UV_ 运行�
     expect(res.status).toBe("succeeded");
     if (res.status === "succeeded") {
       const value = res.result as { stdout: string };
-      expect(value.stdout).toContain(
-        "xdg=/opt/capy-xdg/cache|/opt/capy-xdg/config|/opt/capy-xdg/data|/opt/capy-xdg/state uv=3.14|only-managed|/opt/capy-xdg/data/uv/python|/opt/capy-xdg/data/uv/bin|/opt/capy-xdg/cache/uv|",
+      expect(value.stdout).toBe(
+        "xdg=/opt/capy-xdg/cache|/opt/capy-xdg/config|/opt/capy-xdg/data|/opt/capy-xdg/state|3.14|only-managed|/opt/capy-xdg/data/uv/python|/opt/capy-xdg/data/uv/bin|/opt/capy-xdg/cache/uv index=\n",
       );
     }
   } finally {
