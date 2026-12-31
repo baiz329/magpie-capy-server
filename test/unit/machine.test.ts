@@ -224,6 +224,44 @@ test.skipIf(!Bun.which(bashExecutable))("machine：bash 不继承敏感环境变
   }
 }, 30_000);
 
+test.skipIf(!Bun.which(bashExecutable))("machine：bash 透传 XDG_/UV_ 运行时布局变量；不在白名单的同类变量仍被剥掉", async () => {
+  const dir = tempDir();
+  try {
+    const res = await machineResult(
+      "bash",
+      {
+        command:
+          'echo "xdg=${XDG_CACHE_HOME:-}|${XDG_CONFIG_HOME:-}|${XDG_DATA_HOME:-}|${XDG_STATE_HOME:-} uv=${UV_PYTHON:-}|${UV_PYTHON_PREFERENCE:-}|${UV_PYTHON_INSTALL_DIR:-}|${UV_PYTHON_BIN_DIR:-}|${UV_CACHE_DIR:-}|${UV_INDEX_URL:-}"',
+        timeoutSeconds: 10,
+      },
+      fullContext(dir, {
+        env: {
+          ...process.env,
+          XDG_CACHE_HOME: "/opt/capy-xdg/cache",
+          XDG_CONFIG_HOME: "/opt/capy-xdg/config",
+          XDG_DATA_HOME: "/opt/capy-xdg/data",
+          XDG_STATE_HOME: "/opt/capy-xdg/state",
+          UV_PYTHON: "3.14",
+          UV_PYTHON_PREFERENCE: "only-managed",
+          UV_PYTHON_INSTALL_DIR: "/opt/capy-xdg/data/uv/python",
+          UV_PYTHON_BIN_DIR: "/opt/capy-xdg/data/uv/bin",
+          UV_CACHE_DIR: "/opt/capy-xdg/cache/uv",
+          UV_INDEX_URL: "https://user:pass@example.invalid/simple",
+        },
+      }),
+    );
+    expect(res.status).toBe("succeeded");
+    if (res.status === "succeeded") {
+      const value = res.result as { stdout: string };
+      expect(value.stdout).toContain(
+        "xdg=/opt/capy-xdg/cache|/opt/capy-xdg/config|/opt/capy-xdg/data|/opt/capy-xdg/state uv=3.14|only-managed|/opt/capy-xdg/data/uv/python|/opt/capy-xdg/data/uv/bin|/opt/capy-xdg/cache/uv|",
+      );
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}, 30_000);
+
 test("machine：read/file_read 超 8MB 返回 too-large，不整文件读进内存", async () => {
   const dir = tempDir();
   try {

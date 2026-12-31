@@ -2657,7 +2657,16 @@ var BASH_ENV_ALLOW = [
   "PROGRAMFILES(X86)",
   "PROGRAMW6432",
   "PROCESSOR_ARCHITECTURE",
-  "NUMBER_OF_PROCESSORS"
+  "NUMBER_OF_PROCESSORS",
+  "XDG_CACHE_HOME",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_STATE_HOME",
+  "UV_PYTHON",
+  "UV_PYTHON_PREFERENCE",
+  "UV_PYTHON_INSTALL_DIR",
+  "UV_PYTHON_BIN_DIR",
+  "UV_CACHE_DIR"
 ];
 var BASH_ENV_DENY = /(?:key|token|secret|password|passwd|credential|auth|cookie|capy|magpie|proxy|api)/iu;
 function bashEnv(source) {
