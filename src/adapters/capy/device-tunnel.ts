@@ -323,6 +323,17 @@ const BASH_ENV_ALLOW = [
   "PROGRAMW6432",
   "PROCESSOR_ARCHITECTURE",
   "NUMBER_OF_PROCESSORS",
+  // 工具链布局：镜像里的 python3 常是 `uv run` 的 shim，托管解释器与缓存都在 XDG 基目录下。
+  // 剥掉这些键后 uv 找不到已安装的托管 Python，会沿着 shim 递归重新拉起自己——一条命令就能 fork 风暴拖死宿主。
+  "XDG_CACHE_HOME",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_STATE_HOME",
+  "UV_PYTHON",
+  "UV_PYTHON_PREFERENCE",
+  "UV_PYTHON_INSTALL_DIR",
+  "UV_PYTHON_BIN_DIR",
+  "UV_CACHE_DIR",
 ] as const;
 
 const BASH_ENV_DENY = /(?:key|token|secret|password|passwd|credential|auth|cookie|capy|magpie|proxy|api)/iu;

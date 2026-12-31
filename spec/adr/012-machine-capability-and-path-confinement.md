@@ -28,7 +28,7 @@ v0.3 的 machine RPC 有两处 P0 问题（2026-11-22 八位专家融合审计�
 - 文件 handler 的根优先用请求头 `x-capy-jam-id`/`x-capy-thread-id` 映射到的已注册 root（JamRootRegistry，TTL 30 分钟、容量 64 LRU），无归属时退回固定 base。`worktree_ensure` 的越界校验永远对固定 base。
 - bash（仅 `full` 档）：
   - `-c` 取代 `-lc`，不加载 profile；
-  - env 改白名单（只透传 26 个安全键，另有 key/token/secret/password/proxy 等 deny 正则）；
+  - env 改白名单（只透传 35 个安全键：26 个 POSIX/Windows 基础键 + 9 个 `XDG_*`/`UV_*` 运行时布局键，另有 key/token/secret/password/proxy 等 deny 正则；后者是给镜像里 `uv` 托管的解释器用的——剥掉会让 `python3` shim 递归 fork）；
   - POSIX `detached` + 进程组 kill，Windows `taskkill /T`；
   - 每次执行写审计日志（命令摘要限 200 字符、耗时、退出码，不记 stdout）；
   - 非零退出码记 `isError: true`。
